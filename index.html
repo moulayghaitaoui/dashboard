@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحليل مسابقة مدراء التكوين المهني 2026 مع الشهار</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/flow.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/geodata/algeriaLow.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+
+    <style>
+        /* تنسيق أزرار التصفية */
+        .filter-tabs {
+            display: flex;
+            background: #eee;
+            padding: 5px;
+            border-radius: 10px;
+            gap: 5px;
+        }
+
+        .tab-btn {
+            border: none;
+            padding: 8px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-family: inherit;
+            transition: 0.3s;
+            background: transparent;
+            color: #666;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge-type {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .type-insfp {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .type-cfpa {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+
+        :root {
+            --primary: #185FA5;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --light: #f4f7fa;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--secondary);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        /* التنسيق المحدث للهيدر */
+        header {
+            background: var(--white);
+            padding: 20px 40px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            /* لتوزيع العناصر على الأطراف */
+            border-top: 6px solid var(--primary);
+            text-align: center;
+        }
+
+        .header-logo {
+            width: 100px;
+            /* حجم الشعار */
+            height: auto;
+        }
+
+        .header-center-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .header-official h2 {
+            font-size: 18px;
+            color: var(--secondary);
+            margin: 0;
+            font-weight: 800;
+        }
+
+        .header-official h3 {
+            font-size: 16px;
+            color: var(--secondary);
+            margin: 0;
+            font-weight: bold;
+        }
+
+        .header-content h1 {
+            font-size: 22px;
+            color: var(--primary);
+            margin: 10px 0 5px 0;
+        }
+
+        /* تحسين التجاوب مع الشاشات الصغيرة */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 20px;
+            }
+
+            .header-logo {
+                width: 70px;
+                margin-bottom: 10px;
+            }
+        }
+
+        /* KPI Cards */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .kpi-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .kpi-card label {
+            display: block;
+            font-size: 12px;
+            color: #95a5a6;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .kpi-card span {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* Main Layout */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1.2fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel h2 {
+            font-size: 16px;
+            margin-bottom: 20px;
+            padding-right: 12px;
+            border-right: 4px solid var(--primary);
+            color: var(--secondary);
+        }
+
+        /* Charts Height */
+        #mapdiv {
+            width: 100%;
+            height: 500px;
+        }
+
+        .chart-container {
+            height: 250px;
+            margin-bottom: 20px;
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 12px;
+            font-size: 13px;
+            color: #64748b;
+            border-bottom: 2px solid #edf2f7;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 14px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .badge-m {
+            background: #e1effe;
+            color: #1e429f;
+        }
+
+        .badge-f {
+            background: #fde2e1;
+            color: #9b1c1c;
+        }
+
+        /* Modal (Popup) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 50%;
+            box-shadow: var(--shadow);
+            animation: slideDown 0.4s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            float: left;
+            font-size: 28px;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: var(--danger);
+        }
+
+        @media (max-width: 900px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 90%;
+            }
+        }
+
+        /* Loading Overlay */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid var(--light);
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h2 style="margin-top: 20px; color: var(--primary);">جاري جلب البيانات من Google Sheets...</h2>
+        <p style="color: #666; margin-top: 10px;">(الرجاء التأكد من إضافة رابط الجدول الصحيح في الكود)</p>
+    </div>
+
+
+    <div class="container">
+        <header>
+            <img src="logo.jpeg" alt="شعار الوزارة" class="header-logo">
+
+            <div class="header-center-content">
+                <div class="header-official">
+                    <h2>الجمهورية الجزائرية الديمقراطية الشعبية</h2>
+                    <h3>وزارة التكوين والتعليم المهنيين</h3>
+                </div>
+                <div class="header-content">
+                    <h1> لوحة التحكم: مسابقة مدراء التكوين المهني 2026 مع الشهار</h1>
+
+                </div>
+            </div>
+
+            <img src="logo.jpeg" alt="شعار الوزارة" class="header-logo">
+        </header>
+
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <label>إجمالي المؤسسات</label>
+                <span>18</span>
+            </div>
+            <div class="kpi-card" style="border-right: 4px solid #8e44ad;">
+                <label>المعاهد الوطنية (INSFP)</label>
+                <span style="color: #8e44ad;">08</span>
+            </div>
+            <div class="kpi-card" style="border-right: 4px solid #2980b9;">
+                <label>مراكز التكوين (CFPA)</label>
+                <span style="color: #2980b9;">10</span>
+            </div>
+            <div class="kpi-card">
+                <label>إجمالي المترشحين</label>
+                <span style="color: var(--success);">67</span>
+            </div>
+
+        </div>
+        <div class="main-grid">
+            <div style="display: flex; flex-direction: column; gap: 25px;">
+                <div class="panel" style="margin-bottom: 0;">
+                    <h2>التوزيع الجغرافي للمترشحين (حسب الولاية)</h2>
+                    <div id="mapdiv"></div>
+                </div>
+
+                <div class="panel" style="margin-bottom: 0;">
+                    <h2 style="font-size: 17px; text-align: center;">توزيع المترشحين حسب نمط التنقل الجغرافي</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                        <div>
+                            <h3
+                                style="text-align: center; font-size: 14px; color: var(--secondary); margin-bottom: 10px;">
+                                لمنصب مدير معهد (INSFP)</h3>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="mobilityPie"></canvas>
+                            </div>
+                        </div>
+                        <div>
+                            <h3
+                                style="text-align: center; font-size: 14px; color: var(--secondary); margin-bottom: 10px;">
+                                لمنصب مدير مركز (CFPA)</h3>
+                            <div class="chart-container" style="height: 250px;">
+                                <canvas id="mobilityCenterPie"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2 style="font-size: 17px; margin-bottom: 15px;">نسبة كل مؤسسة من إجمالي المترشحين</h2>
+
+                <h3 style="font-size: 14px; color: var(--secondary); margin-bottom: 5px;">مدير معهد (INSFP)</h3>
+                <div class="chart-container" style="height: 190px; margin-bottom: 25px;">
+                    <canvas id="institutePie"></canvas>
+                </div>
+
+                <h3 style="font-size: 14px; color: var(--secondary); margin-bottom: 5px;">مدير مركز (CFPA)</h3>
+                <div class="chart-container" style="height: 320px; margin-bottom: 25px;">
+                    <canvas id="centerPie"></canvas>
+                </div>
+
+                <h2 style="font-size: 17px; margin-bottom: 15px;">توزيع المترشحين حسب الرتبة الحالية</h2>
+
+                <h3 style="font-size: 14px; color: var(--secondary); margin-bottom: 5px;">لمنصب مدير معهد (INSFP)</h3>
+                <div class="chart-container" style="height: 180px; margin-bottom: 25px;">
+                    <canvas id="rankBarChart"></canvas>
+                </div>
+
+                <h3 style="font-size: 14px; color: var(--secondary); margin-bottom: 5px;">لمنصب مدير مركز (CFPA)</h3>
+                <div class="chart-container" style="height: 180px;">
+                    <canvas id="rankCenterBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px; border-top: 4px solid #8e44ad;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="border-right-color: #8e44ad;">📊 توزيع الرتب داخل كل معهد (INSFP) - أعمدة مكدسة</h2>
+            </div>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="stackedInsfpBarChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px; border-top: 4px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="border-right-color: var(--primary);">📊 توزيع الرتب داخل كل مركز (CFPA) - أعمدة مكدسة</h2>
+            </div>
+            <div class="chart-container" style="height: 350px;">
+                <canvas id="stackedCfpaBarChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px; border-top: 4px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="border-right-color: var(--primary);">👥 توزيع اللجان والمؤسسات والمترشحين</h2>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>اللجنة</th>
+                            <th>الأعضاء</th>
+                            <th>نوع المؤسسات</th>
+                            <th style="text-align: center;">عدد المؤسسات</th>
+                            <th style="text-align: center;">عدد المترشحين</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>اللجنة الأولى</strong></td>
+                            <td>السيد بوشطارة مهدي<br>السيد بن با جلول<br>السيد عيسى براهيمي</td>
+                            <td>8 معاهد وطنية (INSFP) + 3 مراكز تكوين مهني</td>
+                            <td style="text-align: center; font-weight: bold; color: var(--primary);">11</td>
+                            <td style="text-align: center;"><span class="badge badge-m"><a
+                                        href="https://docs.google.com/spreadsheets/d/1RDQhjoIXGpAn_4bQx1Ur-tgHdy2gxPU0FOv2Wmwtvds/edit?usp=sharing">39</a></span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>اللجنة الثانية</strong></td>
+                            <td>السيد بافو أحمد<br>السيد كوديل صديق<br>السيد موكاح فاروق</td>
+                            <td>مراكز التكوين المهني (CFPA)</td>
+                            <td style="text-align: center; font-weight: bold; color: var(--primary);">7</td>
+                            <td style="text-align: center;"><span class="badge badge-m"><a
+                                        href="https://docs.google.com/spreadsheets/d/1YJEky-pxr5oLe8uoPkPeIq8owROTML9uewPu6aPNlj4/edit?usp=sharing">28</a></span>
+                            </td>
+                        </tr>
+                        <tr style="background: #f8fafc; font-weight: bold; border-top: 2px solid #ccc;">
+                            <td colspan="3" style="text-align: right;"><strong>المجموع الإجمالي</strong></td>
+                            <td style="text-align: center; color: var(--primary);">18</td>
+                            <td style="text-align: center;"><span class="badge"
+                                    style="background:#8e44ad; color:white; min-width:30px; display:inline-block;">67</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px;">
+            <div
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                <h2 style="border-right-color: #16a085; margin-bottom: 0;">📋 المعاهد والمراكز</h2>
+                <div class="filter-tabs">
+                    <button class="tab-btn active" onclick="renderInstitutesTable('all', this)">الكل</button>
+                    <button class="tab-btn" onclick="renderInstitutesTable('INSFP', this)">🎓 معاهد</button>
+                    <button class="tab-btn" onclick="renderInstitutesTable('CFPA', this)">🏛️ مراكز</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المؤسسة</th>
+                            <th style="text-align: center;">المترشحين</th>
+                        </tr>
+                    </thead>
+                    <tbody id="institutesTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="vacantModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h2 style="color: var(--danger); margin-bottom: 20px;">المؤسسات الشاغرة تماماً (0 مترشح)</h2>
+                <table style="width: 100%;">
+                    <thead>
+                        <tr style="background: #fff5f5;">
+                            <th>الرقم</th>
+                            <th>الولاية</th>
+                            <th>تسمية المؤسسة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vacantTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px; border-top: 4px solid #8e44ad;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="border-right-color: #8e44ad;">📊 جدول المترشحين حسب المعاهد الوطنية (INSFP) والرتب</h2>
+                <span class="badge" style="background: #f3e5f5; color: #7b1fa2;">إجمالي المعاهد: 08</span>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المعهد</th>
+                            <th>أستاذ متخصص</th>
+                            <th>متصرف رئيسي</th>
+                            <th>مقتصد مسيّر</th>
+                            <th>مستشار رئيسي</th>
+                            <th>المجموع</th>
+                        </tr>
+                    </thead>
+                    <tbody id="insfpRankTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 25px; border-top: 4px solid #16a085;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="border-right-color: #16a085;">📊 جدول المترشحين حسب المركز (CFPA) والرتب</h2>
+                <span class="badge" style="background: #e8f8f5; color: #117a65;">إجمالي المراكز: 10</span>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المركز</th>
+                            <th>أستاذ متخصص</th>
+                            <th>مساعد تقني</th>
+                            <th>مستشار رئيسي</th>
+                            <th>مستشار توجيه</th>
+                            <th>متصرف</th>
+                            <th>مقتصد</th>
+                            <th>المجموع</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cfpaRankTable">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+
+        <script>
+
+            const EMBEDDED_CSV_DATA = `الاسم واللقب,نوع المؤسسة,اسم المؤسسة,الولاية,ولاية الإقامة,الرتبة الحالية
+اسماعيل بوستة,CFPA,مركز التكوين المهني و التمهين حي الحمام,DZ-15,DZ-06,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+مالك بن سعيد,CFPA,مركز التكوين المهني و التمهين حي الحمام,DZ-15,DZ-15,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى
+جيلالي بن هلال,CFPA,مركز التكوين المهني و التمهين حي الحمام,DZ-15,DZ-15,مقتصد مسير لمؤسسات التكوين و التعليم المهنيين
+محمد الصالح قطين,CFPA,مركز التكوين المهني و التمهين لحساينية,DZ-24,DZ-40,مقتصد مسير لمؤسسات التكوين و التعليم المهنيين
+عبد العالي صيد,CFPA,مركز التكوين المهني و التمهين لحساينية,DZ-24,DZ-40,مساعد تقني و بيداغوجي
+عبد الحق سلاطنية,CFPA,مركز التكوين المهني و التمهين لحساينية,DZ-24,DZ-24,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+وليد ملاك,CFPA,مركز التكوين المهني و التمهين الدريعة,DZ-41,DZ-42,مقتصد مسير لمؤسسات التكوين و التعليم المهنيين
+رشيد زيرج,CFPA,مركز التكوين المهني و التمهين الدريعة,DZ-41,DZ-41,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+ناصر قواسم,CFPA,مركز التكوين المهني و التمهين الرحوية,DZ-14,DZ-14,متصرف رئيسي أو رتبة معادلة
+خليفة زقاري,CFPA,مركز التكوين المهني و التمهين الرحوية,DZ-14,DZ-14,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+محمد مهدية,CFPA,مركز التكوين المهني و التمهين الرحوية,DZ-14,DZ-38,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+الخير بشير,CFPA,مركز التكوين المهني و التمهين العلمة ذكور,DZ-19,DZ-19,مقتصد مسير لمؤسسات التكوين و التعليم المهنيين
+بلال علوشال,CFPA,مركز التكوين المهني و التمهين العلمة ذكور,DZ-19,DZ-19,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+نور الدين بشعي,CFPA,مركز التكوين المهني و التمهين العلمة ذكور,DZ-19,DZ-19,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى
+الياس بوقدرة,CFPA,مركز التكوين المهني و التمهين زموري (سي مصطفى),DZ-35,DZ-03,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+نور الدين لعيش,CFPA,مركز التكوين المهني و التمهين زموري (سي مصطفى),DZ-35,DZ-35,مساعد تقني و بيداغوجي
+محمد سريق,CFPA,مركز التكوين المهني و التمهين زموري (سي مصطفى),DZ-35,DZ-28,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+جمال دعاس,CFPA,مركز التكوين المهني و التمهين سيدي عيسى,DZ-28,DZ-05,مساعد تقني و بيداغوجي
+الربيع رابحي,CFPA,مركز التكوين المهني و التمهين سيدي عيسى,DZ-28,DZ-28,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى لإعادة التكييف
+يحي بطراوي,CFPA,مركز التكوين المهني و التمهين سيدي عيسى,DZ-28,DZ-28,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+فيلالي نجيب,CFPA,مركز التكوين المهني و التمهين سيدي مروان,DZ-43,DZ-25,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+عبد العالي زراري,CFPA,مركز التكوين المهني و التمهين سيدي مروان,DZ-43,DZ-25,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى لإعادة التكييف
+محمد شايب,CFPA,مركز التكوين المهني و التمهين سيدي مروان,DZ-43,DZ-25,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+نورين قاسمي,CFPA,مركز التكوين المهني و التمهين سيدي مروان,DZ-43,DZ-09,مساعد تقني و بيداغوجي
+عزالدين لكحل,CFPA,مركز التكوين المهني و التمهين حي الصفراء 02,DZ-45,DZ-58,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى لإعادة التكييف
+نعيمة قدور,CFPA,مركز التكوين المهني و التمهين حي الصفراء 02,DZ-45,DZ-45,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+مصطفى معتلة,CFPA,مركز التكوين المهني و التمهين حي الصفراء 02,DZ-45,DZ-29,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى
+سماعين قزو,CFPA,مركز التكوين المهني و التمهين قصر الشلالة,DZ-14,DZ-17,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+رابح بن زكري,CFPA,مركز التكوين المهني و التمهين قصر الشلالة,DZ-14,DZ-17,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+سعيد غريبي,CFPA,مركز التكوين المهني و التمهين قصر الشلالة,DZ-14,DZ-30,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+فاتح قريشي,CFPA,مركز التكوين المهني و التمهين قصر الشلالة,DZ-14,DZ-26,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+عزالدين مفتاح,CFPA,مركز التكوين المهني و التمهين متعدد التخصصات,DZ-23,DZ-23,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+صباح كرمادي,CFPA,مركز التكوين المهني و التمهين متعدد التخصصات,DZ-23,DZ-23,مستشار رئيسي في التوجيه و التقييم و الإدماج المهنيين
+آمال قدم,CFPA,مركز التكوين المهني و التمهين متعدد التخصصات,DZ-23,DZ-24,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+احمد عبو,CFPA,مركزالتكوين المهني والتمهين مولاي العربي,DZ-20,DZ-20,مساعد تقني و بيداغوجي
+بن عيسى امحمدي بوزينة,CFPA,مركزالتكوين المهني والتمهين مولاي العربي,DZ-20,DZ-02,متصرف رئيسي أو رتبة معادلة
+موسى قوشيح,CFPA,مركزالتكوين المهني والتمهين مولاي العربي,DZ-20,DZ-02,مساعد تقني و بيداغوجي
+وحيدة وهاب,CFPA,مركزالتكوين المهني والتمهين مولاي العربي,DZ-20,DZ-30,مساعد تقني و بيداغوجي
+سامية طيبي,CFPA,مركز التكوين المهني و التمهين تاجروينة,DZ-03,DZ-03,مقتصد مسير لمؤسسات التكوين و التعليم المهنيين
+الحاج عيسى بن بوفلهمينة,CFPA,مركز التكوين المهني و التمهين تاجروينة,DZ-03,DZ-03,أستاذ متخصص في التكوين و التعليم المهنيين ،مكلف بالهندسة البيداغوجية
+عطاءالله بهلولي,CFPA,مركز التكوين المهني و التمهين تاجروينة,DZ-03,DZ-03,أستاذ متخصص في التكوين و التعليم المهنيين ،الرتبة الثانية أو الأولى`;
+
+            const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSplhMqf0V930rDhBNI7sR2Dzw3BmmLwo2z0-JBhRCQI8BmQHTqbJZxjChutqNVQwRmy9UmWGL3FYNe/pub?output=csv";
+            // الرجاء استخدام الرابط بصيغة CSV بعد إنشاء جدول جديد منظم
+            // الأعمدة المطلوبة: الاسم واللقب، نوع المؤسسة، اسم المؤسسة، الولاية، ولاية الإقامة (للتنقل)، الرتبة الحالية
+
+            let insfpData = [];
+            let cfpaData = [];
+            let institutesData = [];
+            let mapData = [];
+
+            // Chart variables
+            let mapRoot = null;
+            let charts = {};
+
+            document.addEventListener('DOMContentLoaded', () => {
+                if (GOOGLE_SHEET_CSV_URL === "YOUR_GOOGLE_SHEET_CSV_URL_HERE") {
+                    document.getElementById('loading-overlay').innerHTML = `
+            <div style="text-align: center; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                <h2 style="color: #e74c3c;">خطأ: لم يتم إضافة رابط قاعدة البيانات</h2>
+                <p style="color: #666; margin-top: 10px; font-size: 16px;">
+                    يرجى إنشاء جدول Google Sheets جديد (يحتوي على الأعمدة: الاسم واللقب، نوع المؤسسة، اسم المؤسسة، الولاية، ولاية الإقامة، الرتبة الحالية)،<br>
+                    ثم تحويل الرابط إلى صيغة CSV وإضافته إلى المتغير GOOGLE_SHEET_CSV_URL في الكود.
+                </p>
+                <button onclick="document.getElementById('loading-overlay').style.display='none'" style="margin-top: 20px; padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 5px; cursor: pointer;">تخطي الشاشة وإظهار اللوحة</button>
+            </div>
+        `;
+                    return;
+                }
+
+                // استخدام fetch لتجاوز مشاكل CORS عند فتح الملف محلياً (file://)
+                fetch(GOOGLE_SHEET_CSV_URL)
+                    .then(response => {
+                        if (!response.ok) throw new Error("Network response was not ok");
+                        return response.text();
+                    })
+                    .then(csvText => {
+                        parseCSVText(csvText);
+                    })
+                    .catch(err => {
+                        console.warn("Direct fetch failed, trying CORS proxy...", err);
+                        const proxyUrl = "https://corsproxy.io/?" + encodeURIComponent(GOOGLE_SHEET_CSV_URL);
+                        fetch(proxyUrl)
+                            .then(res => {
+                                if(!res.ok) throw new Error("Proxy response not ok");
+                                return res.text();
+                            })
+                            .then(csvText => {
+                                parseCSVText(csvText);
+                            })
+                            .catch(proxyErr => {
+                                console.warn("Network fetch failed, falling back to embedded CSV data.");
+                                // استخدام البيانات المدمجة مباشرة في حال منع المتصفح الاتصال
+                                parseCSVText(EMBEDDED_CSV_DATA);
+                                
+                                // إظهار تنبيه بسيط للمستخدم بأنه يعرض البيانات المحلية
+                                const alertDiv = document.createElement('div');
+                                alertDiv.style = "background: #f39c12; color: white; text-align: center; padding: 10px; font-weight: bold;";
+                                alertDiv.innerText = "تنبيه: المتصفح يمنع الاتصال بـ Google Sheets (لأنك تفتح الملف محلياً). يتم الآن عرض البيانات المدمجة الافتراضية.";
+                                document.body.insertBefore(alertDiv, document.body.firstChild);
+                            });
+                    });
+
+                function parseCSVText(csvText) {
+                    Papa.parse(csvText, {
+                        header: true,
+                        complete: function (results) {
+                            processData(results.data);
+                            document.getElementById('loading-overlay').style.display = 'none';
+                        },
+                        error: function (err) {
+                            showError(err.message);
+                        }
+                    });
+                }
+
+                function showError(msg) {
+                    document.getElementById('loading-overlay').innerHTML = `
+                        <div style="text-align: center; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                            <h2 style="color: #e74c3c;">حدث خطأ أثناء جلب البيانات</h2>
+                            <p style="color: #666; margin-top: 10px;">${msg}</p>
+                            <button onclick="document.getElementById('loading-overlay').style.display='none'" style="margin-top: 20px; padding: 10px 20px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">إغلاق الشاشة</button>
+                        </div>
+                    `;
+                }
+            });
+
+            function processData(data) {
+                let totalCandidates = 0;
+                let insfpMap = {};
+                let cfpaMap = {};
+                let wilayaCount = {};
+                let mobilityInsfp = { internal: 0, external: 0 };
+                let mobilityCfpa = { internal: 0, external: 0 };
+                let rankInsfpMap = {};
+                let rankCfpaMap = {};
+
+                data.forEach(row => {
+                    if (!row['اسم المؤسسة']) return;
+                    totalCandidates++;
+
+                    let type = (row['نوع المؤسسة'] ? row['نوع المؤسسة'].toUpperCase() : 'CFPA');
+                    if (type.includes('INSFP')) type = 'INSFP';
+                    else type = 'CFPA';
+
+                    let instName = row['اسم المؤسسة'];
+                    let wilaya = row['الولاية'] || '';
+                    let originalWilaya = row['ولاية الإقامة'] || wilaya;
+                    let rank = row['الرتبة الحالية'] || '';
+
+                    if (wilaya) {
+                        wilayaCount[wilaya] = (wilayaCount[wilaya] || 0) + 1;
+                    }
+
+                    let isInternal = (wilaya === originalWilaya);
+                    if (type === 'INSFP') {
+                        if (isInternal) mobilityInsfp.internal++; else mobilityInsfp.external++;
+                    } else {
+                        if (isInternal) mobilityCfpa.internal++; else mobilityCfpa.external++;
+                    }
+
+                    if (type === 'INSFP') {
+                        if (!insfpMap[instName]) insfpMap[instName] = { count: 0, psep: 0, admin: 0, manager: 0, counselor: 0 };
+                        insfpMap[instName].count++;
+
+                        if (rank.includes('أستاذ')) insfpMap[instName].psep++;
+                        else if (rank.includes('متصرف')) insfpMap[instName].admin++;
+                        else if (rank.includes('مقتصد')) insfpMap[instName].manager++;
+                        else if (rank.includes('مستشار')) insfpMap[instName].counselor++;
+
+                        rankInsfpMap[rank] = (rankInsfpMap[rank] || 0) + 1;
+                    } else {
+                        if (!cfpaMap[instName]) cfpaMap[instName] = { count: 0, psep: 0, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 0 };
+                        cfpaMap[instName].count++;
+
+                        if (rank.includes('أستاذ')) cfpaMap[instName].psep++;
+                        else if (rank.includes('تقني')) cfpaMap[instName].tech++;
+                        else if (rank.includes('توجيه')) cfpaMap[instName].guidance++;
+                        else if (rank.includes('مستشار')) cfpaMap[instName].counselor++;
+                        else if (rank.includes('متصرف')) cfpaMap[instName].admin++;
+                        else if (rank.includes('مقتصد')) cfpaMap[instName].manager++;
+
+                        rankCfpaMap[rank] = (rankCfpaMap[rank] || 0) + 1;
+                    }
+                });
+
+                insfpData = Object.entries(insfpMap).map(([name, d]) => ({ name, ...d }));
+                cfpaData = Object.entries(cfpaMap).map(([name, d]) => ({ name, ...d }));
+
+                institutesData = [
+                    ...insfpData.map(d => ({ name: d.name, count: d.count, type: "INSFP" })),
+                    ...cfpaData.map(d => ({ name: d.name, count: d.count, type: "CFPA" }))
+                ];
+
+                mapData = Object.entries(wilayaCount).map(([id, value]) => ({ id, value }));
+
+                renderInsfpTable();
+                renderCfpaTable();
+                renderInstitutesTable('all');
+
+                initMap(mapData);
+                initMobilityCharts(mobilityInsfp, mobilityCfpa);
+                initInstitutePieCharts(insfpData, cfpaData);
+                initRankBarCharts(rankInsfpMap, rankCfpaMap);
+                initStackedBarCharts(insfpData, cfpaData);
+
+                const kpis = document.querySelectorAll('.kpi-card span');
+                if (kpis.length >= 4) {
+                    kpis[0].innerText = institutesData.length;
+                    kpis[1].innerText = insfpData.length;
+                    kpis[2].innerText = cfpaData.length;
+                    kpis[3].innerText = totalCandidates;
+                }
+            }
+
+            function renderInsfpTable() {
+                const tbody = document.getElementById('insfpRankTable');
+                if (!tbody) return;
+                tbody.innerHTML = "";
+                let totals = { psep: 0, admin: 0, manager: 0, counselor: 0, grand: 0 };
+
+                insfpData.forEach(item => {
+                    let total = item.psep + item.admin + item.manager + item.counselor;
+                    totals.psep += item.psep; totals.admin += item.admin; totals.manager += item.manager; totals.counselor += item.counselor; totals.grand += total;
+
+                    tbody.innerHTML += `<tr>
+            <td><strong>${item.name}</strong></td>
+            <td style="text-align:center; font-weight:bold; color:#185FA5;">${item.psep}</td>
+            <td style="text-align:center;">${item.admin}</td>
+            <td style="text-align:center;">${item.manager}</td>
+            <td style="text-align:center;">${item.counselor}</td>
+            <td style="text-align:center;"><span class="badge" style="background:#8e44ad; color:white;">${total}</span></td>
+        </tr>`;
+                });
+
+                tbody.innerHTML += `<tr style="background: #f8fafc; font-weight: bold; border-top: 2px solid #ccc;">
+        <td><strong>المجموع الإجمالي</strong></td>
+        <td style="text-align:center; color:#185FA5;">${totals.psep}</td>
+        <td style="text-align:center;">${totals.admin}</td>
+        <td style="text-align:center;">${totals.manager}</td>
+        <td style="text-align:center;">${totals.counselor}</td>
+        <td style="text-align:center;"><span class="badge" style="background:#8e44ad; color:white;">${totals.grand}</span></td>
+    </tr>`;
+            }
+
+            function renderCfpaTable() {
+                const tbody = document.getElementById('cfpaRankTable');
+                if (!tbody) return;
+                tbody.innerHTML = "";
+                let totals = { psep: 0, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 0, grand: 0 };
+
+                cfpaData.forEach(item => {
+                    let total = item.psep + item.tech + item.counselor + item.guidance + item.admin + item.manager;
+                    totals.psep += item.psep; totals.tech += item.tech; totals.counselor += item.counselor;
+                    totals.guidance += item.guidance; totals.admin += item.admin; totals.manager += item.manager; totals.grand += total;
+
+                    tbody.innerHTML += `<tr>
+            <td><strong>${item.name}</strong></td>
+            <td style="text-align:center; font-weight:bold; color:#16a085;">${item.psep}</td>
+            <td style="text-align:center;">${item.tech}</td>
+            <td style="text-align:center;">${item.counselor}</td>
+            <td style="text-align:center;">${item.guidance}</td>
+            <td style="text-align:center;">${item.admin}</td>
+            <td style="text-align:center;">${item.manager}</td>
+            <td style="text-align:center;"><span class="badge" style="background:#1abc9c; color:white;">${total}</span></td>
+        </tr>`;
+                });
+
+                tbody.innerHTML += `<tr style="background: #f8fafc; font-weight: bold; border-top: 2px solid #ccc;">
+        <td><strong>المجموع الإجمالي</strong></td>
+        <td style="text-align:center; color:#16a085;">${totals.psep}</td>
+        <td style="text-align:center;">${totals.tech}</td>
+        <td style="text-align:center;">${totals.counselor}</td>
+        <td style="text-align:center;">${totals.guidance}</td>
+        <td style="text-align:center;">${totals.admin}</td>
+        <td style="text-align:center;">${totals.manager}</td>
+        <td style="text-align:center;"><span class="badge" style="background:#1abc9c; color:white;">${totals.grand}</span></td>
+    </tr>`;
+            }
+
+            function renderInstitutesTable(filterType, btnElem) {
+                if (btnElem) {
+                    btnElem.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btnElem.classList.add('active');
+                }
+                const tbody = document.getElementById('institutesTableBody');
+                if (!tbody) return;
+                tbody.innerHTML = "";
+                let totalCount = 0;
+                const filtered = filterType === 'all' ? institutesData : institutesData.filter(i => i.type === filterType);
+
+                filtered.forEach(item => {
+                    totalCount += item.count;
+                    const badge = item.type === 'INSFP' ? '<span class="badge-type type-insfp" style="margin-right:8px;">معهد</span>' : '<span class="badge-type type-cfpa" style="margin-right:8px;">مركز</span>';
+                    tbody.innerHTML += `<tr>
+            <td><strong>${item.name}</strong>${badge}</td>
+            <td style="text-align:center"><span class="badge badge-m">${item.count}</span></td>
+        </tr>`;
+                });
+
+                tbody.innerHTML += `<tr style="background: #f8fafc; font-weight: bold;">
+        <td><strong>المجموع</strong></td>
+        <td style="text-align:center"><span class="badge" style="background: var(--primary); color: white;">${totalCount}</span></td>
+    </tr>`;
+            }
+
+            function initMap(mapData) {
+                if (mapRoot) { mapRoot.dispose(); }
+                am5.ready(function () {
+                    mapRoot = am5.Root.new("mapdiv");
+                    mapRoot.setThemes([am5themes_Animated.new(mapRoot)]);
+                    mapRoot.container.set("layout", mapRoot.verticalLayout);
+
+                    var chart = mapRoot.container.children.push(am5map.MapChart.new(mapRoot, {
+                        projection: am5map.geoMercator(),
+                        panX: "none", panY: "none", wheelY: "none",
+                        height: am5.percent(85)
+                    }));
+                    var polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(mapRoot, {
+                        geoJSON: am5geodata_algeriaLow,
+                        valueField: "value",
+                        calculateAggregates: true
+                    }));
+
+                    var tooltip = am5.Tooltip.new(mapRoot, { getFillFromSprite: false, autoTextColor: false });
+                    tooltip.get("background").setAll({ fill: am5.color(0xffffff), fillOpacity: 0.95, stroke: am5.color(0x185FA5), strokeWidth: 2, cornerRadius: 8 });
+                    tooltip.label.setAll({ fill: am5.color(0x333333), fontSize: 15, fontFamily: "'Segoe UI', Tahoma", fontWeight: "bold", textAlign: "center" });
+
+                    polygonSeries.mapPolygons.template.set("tooltip", tooltip);
+                    polygonSeries.mapPolygons.template.setAll({ tooltipHTML: "<div style='direction:rtl; padding: 5px;'><span style='color: #185FA5; font-size: 16px;'>{name}</span><br/>عدد المترشحين: <span style='color: #e74c3c;'>{value}</span></div>", fill: am5.color(0xe0e0e0) });
+                    polygonSeries.set("heatRules", [{ target: polygonSeries.mapPolygons.template, dataField: "value", min: am5.color(0xd1e9ff), max: am5.color(0x185FA5), key: "fill" }]);
+
+                    polygonSeries.data.setAll(mapData);
+
+                    var heatLegend = mapRoot.container.children.push(am5.HeatLegend.new(mapRoot, {
+                        orientation: "horizontal", startColor: am5.color(0xd1e9ff), endColor: am5.color(0x185FA5), stepCount: 5, width: am5.percent(85), align: "center", marginTop: 15
+                    }));
+                    heatLegend.startLabel.setAll({ fontSize: 13, fontWeight: "bold", fontFamily: "'Segoe UI', Tahoma", fill: am5.color(0x333333), paddingLeft: 10, paddingBottom: 5, paddingTop: 5, direction: "rtl" });
+                    heatLegend.endLabel.setAll({ fontSize: 13, fontWeight: "bold", fontFamily: "'Segoe UI', Tahoma", fill: am5.color(0x333333), paddingRight: 10, paddingBottom: 5, paddingTop: 5, direction: "rtl" });
+
+                    polygonSeries.events.on("datavalidated", function () {
+                        let lowVal = polygonSeries.getPrivate("valueLow") || 0;
+                        let highVal = polygonSeries.getPrivate("valueHigh") || 0;
+                        heatLegend.set("startValue", lowVal);
+                        heatLegend.set("endValue", highVal);
+                        heatLegend.set("startText", "أقل (" + lowVal + " مترشحين)");
+                        heatLegend.set("endText", "أكثر (" + highVal + " مترشحين)");
+                    });
+                });
+            }
+
+            function createChart(id, config) {
+                if (!document.getElementById(id)) return;
+                if (charts[id]) charts[id].destroy();
+                charts[id] = new Chart(document.getElementById(id), config);
+            }
+
+            function initMobilityCharts(insfp, cfpa) {
+                let opt = { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: "'Segoe UI', Tahoma", size: 13 } } } } };
+                createChart('mobilityPie', {
+                    type: 'doughnut',
+                    data: { labels: ['تنقل داخلي', 'تنقل خارجي'], datasets: [{ data: [insfp.internal, insfp.external], backgroundColor: ['#27ae60', '#e74c3c'], cutout: '50%' }] },
+                    options: opt
+                });
+                createChart('mobilityCenterPie', {
+                    type: 'doughnut',
+                    data: { labels: ['تنقل داخلي', 'تنقل خارجي'], datasets: [{ data: [cfpa.internal, cfpa.external], backgroundColor: ['#27ae60', '#e74c3c'], cutout: '50%' }] },
+                    options: opt
+                });
+            }
+
+            function initInstitutePieCharts(insfpData, cfpaData) {
+                let colors = ['#3498db', '#e67e22', '#e74c3c', '#f1c40f', '#1abc9c', '#9b59b6', '#2ecc71', '#34495e', '#f39c12', '#185FA5'];
+                createChart('institutePie', {
+                    type: 'pie',
+                    data: { labels: insfpData.map(d => d.name), datasets: [{ data: insfpData.map(d => d.count), backgroundColor: colors }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font: { family: "'Segoe UI', Tahoma", size: 10 } } } } }
+                });
+                createChart('centerPie', {
+                    type: 'pie',
+                    data: { labels: cfpaData.map(d => d.name), datasets: [{ data: cfpaData.map(d => d.count), backgroundColor: colors }] },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { font: { family: "'Segoe UI', Tahoma", size: 10 }, padding: 8, boxWidth: 12, maxWidth: 200 } } } }
+                });
+            }
+
+            function initRankBarCharts(rankInsfp, rankCfpa) {
+                createChart('rankBarChart', {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(rankInsfp),
+                        datasets: [{ data: Object.values(rankInsfp), backgroundColor: ['#2980b9', '#8e44ad', '#27ae60', '#f39c12', '#e74c3c', '#1abc9c'], borderRadius: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+
+                createChart('rankCenterBarChart', {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(rankCfpa),
+                        datasets: [{ data: Object.values(rankCfpa), backgroundColor: ['#2ecc71', '#f1c40f', '#3498db', '#a55eea', '#795548', '#e67e22'], borderRadius: 4 }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            }
+
+            function initStackedBarCharts(insfp, cfpa) {
+                createChart('stackedInsfpBarChart', {
+                    type: 'bar',
+                    data: {
+                        labels: insfp.map(i => i.name),
+                        datasets: [
+                            { label: 'أستاذ متخصص', data: insfp.map(i => i.psep), backgroundColor: '#185FA5' },
+                            { label: 'متصرف رئيسي', data: insfp.map(i => i.admin), backgroundColor: '#8e44ad' },
+                            { label: 'مقتصد مسيّر', data: insfp.map(i => i.manager), backgroundColor: '#e67e22' },
+                            { label: 'مستشار رئيسي', data: insfp.map(i => i.counselor), backgroundColor: '#27ae60' }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+
+                createChart('stackedCfpaBarChart', {
+                    type: 'bar',
+                    data: {
+                        labels: cfpa.map(i => i.name),
+                        datasets: [
+                            { label: 'أستاذ متخصص', data: cfpa.map(i => i.psep), backgroundColor: '#2ecc71' },
+                            { label: 'مساعد تقني', data: cfpa.map(i => i.tech), backgroundColor: '#f1c40f' },
+                            { label: 'مستشار', data: cfpa.map(i => i.counselor), backgroundColor: '#3498db' },
+                            { label: 'مستشار توجيه', data: cfpa.map(i => i.guidance), backgroundColor: '#e74c3c' },
+                            { label: 'متصرف', data: cfpa.map(i => i.admin), backgroundColor: '#9b59b6' },
+                            { label: 'مقتصد', data: cfpa.map(i => i.manager), backgroundColor: '#e67e22' }
+                        ]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } }, scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            }
+
+            function openModal() {
+                document.getElementById('vacantModal').style.display = "block";
+            }
+            function closeModal() { document.getElementById('vacantModal').style.display = "none"; }
+            window.onclick = function (e) { if (e.target == document.getElementById('vacantModal')) closeModal(); }
+
+        </script>
+
+</body>
+
+</html>
