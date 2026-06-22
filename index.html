@@ -796,24 +796,23 @@
                 polygonSeries.set("heatRules", [{ target: polygonSeries.mapPolygons.template, dataField: "value", min: am5.color(0xd1e9ff), max: am5.color(0x185FA5), key: "fill" }]);
 
                 polygonSeries.data.setAll([
-                    { id: "DZ-44", value: 3 },   // عين الدفلى (CFPA فقط)
-                    { id: "DZ-50", value: 2 },   // برج باجي مختار
-                    { id: "DZ-35", value: 9 },   // بومرداس (خميس الخشنة + برج منايل + بودواو)
-                    { id: "DZ-05", value: 4 },   // باتنة
-                    { id: "DZ-27", value: 11 },  // مستغانم (5+6)
-                    { id: "DZ-29", value: 3 },   // معسكر
-                    { id: "DZ-43", value: 3 },   // ميلة
-                    { id: "DZ-24", value: 3 },   // قالمة
-                    { id: "DZ-31", value: 3 },   // وهران - أرزيو
-                    { id: "DZ-19", value: 3 },   // سطيف
-                    { id: "DZ-18", value: 3 },   // جيجل - الطاهير
-                    { id: "DZ-03", value: 6 },   // الأغواط
-                    { id: "DZ-09", value: 3 },   // البليدة
-                    { id: "DZ-04", value: 3 },   // أم البواقي
-                    { id: "DZ-06", value: 4 },   // بجاية
-                    { id: "DZ-14", value: 4 },   // تيارت
-                    { id: "DZ-48", value: 3 },   // غليزان
-                    { id: "DZ-28", value: 3 }    // المسيلة
+                    { id: "DZ-15", value: 3 }, // تيزي وزو
+                    { id: "DZ-24", value: 3 }, // قالمة
+                    { id: "DZ-41", value: 2 }, // سوق أهراس
+                    { id: "DZ-14", value: 7 }, // تيارت
+                    { id: "DZ-19", value: 3 }, // سطيف
+                    { id: "DZ-35", value: 6 }, // بومرداس
+                    { id: "DZ-28", value: 3 }, // مسيلة
+                    { id: "DZ-43", value: 4 }, // ميلة
+                    { id: "DZ-45", value: 3 }, // النعامة
+                    { id: "DZ-23", value: 3 }, // عنابة
+                    { id: "DZ-20", value: 4 }, // سعيدة
+                    { id: "DZ-03", value: 3 }, // الأغواط
+                    { id: "DZ-09", value: 3 }, // البليدة
+                    { id: "DZ-18", value: 3 }, // جيجل
+                    { id: "DZ-05", value: 3 }, // باتنة
+                    { id: "DZ-31", value: 8 }, // وهران
+                    { id: "DZ-52", value: 2 }  // بني عباس
                 ]);
 
                 // --- HeatLegend مفتاح الخريطة ---
@@ -859,7 +858,7 @@
                 data: {
                     labels: ['تنقل داخلي (نفس الولاية)', 'تنقل خارجي (بين الولايات)'],
                     datasets: [{
-                        data: [6, 5],
+                        data: [10, 12],
                         backgroundColor: ['#27ae60', '#e74c3c'],
                         cutout: '50%'
                     }]
@@ -893,7 +892,7 @@
                 data: {
                     labels: ['تنقل داخلي', 'تنقل خارجي'],
                     datasets: [{
-                        data: [17, 23],
+                        data: [20, 21],
                         backgroundColor: ['#27ae60', '#e74c3c'],
                         cutout: '50%'
                     }]
