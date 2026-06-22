@@ -346,11 +346,11 @@
         <div class="kpi-row">
             <div class="kpi-card">
                 <label>إجمالي المؤسسات</label>
-                <span>20</span>
+                <span>21</span>
             </div>
             <div class="kpi-card" style="border-right: 4px solid #8e44ad;">
                 <label>المعاهد الوطنية (INSFP)</label>
-                <span style="color: #8e44ad;">07</span>
+                <span style="color: #8e44ad;">08</span>
             </div>
             <div class="kpi-card" style="border-right: 4px solid #2980b9;">
                 <label>مراكز التكوين (CFPA)</label>
@@ -577,13 +577,14 @@
 
             //// ------------ جدول المترشحين حسب المعاهد الوطنية (INSFP) والرتب ----------
             const insfpData = [
-                { name: "المعهد الوطني المتخصص في التكوين المهني بوفاريك بولاية البليدة", psep: 3, admin: 0, manager: 0, counselor: 0 },
-                { name: "المعهد الوطني المتخصص في التكوين المهني شابوني إدريس جيجل بولاية جيجل", psep: 3, admin: 0, manager: 0, counselor: 0 },
-                { name: "المعهد الوطني المتخصص في التكوين المهني المعذر بولاية باتنة", psep: 3, admin: 0, manager: 0, counselor: 0 },
                 { name: "المعهد الوطني المتخصص في التكوين المهني الكرمة بومرداس", psep: 2, admin: 0, manager: 1, counselor: 0 },
-                { name: "المعهد الوطني المتخصص في التكوين المهني مرافال بولاية وهران", psep: 3, admin: 0, manager: 0, counselor: 0 },
-                { name: "معهد التعليم لمهني أرزيو بولاية وهران", psep: 1, admin: 0, manager: 0, counselor: 1 },
-                { name: "المعهد الوطني المتخصص في التكوين المهني بني عباس بولاية بني عباس", psep: 1, admin: 0, manager: 0, counselor: 1 }
+                { name: "المعهد الوطني المتخصص في التكوين المهني بوفاريك بولاية البليدة (02)", psep: 3, admin: 0, manager: 0, counselor: 0 },
+                { name: "المعهد الوطني المتخصص في التكوين المهني شابوني إدريس جيجل بولاية جيجل(03)", psep: 3, admin: 0, manager: 0, counselor: 0 },
+                { name: "المعهد الوطني المتخصص في التكوين المهني المعذر بولاية باتنة (04)", psep: 3, admin: 0, manager: 0, counselor: 0 },
+                { name: "المعهد الوطني المتخصص في التكوين المهني مرافال بولاية وهران (05)", psep: 3, admin: 0, manager: 0, counselor: 0 },
+                { name: "معهد التعليم لمهني أرزيو بولاية وهران(06)", psep: 1, admin: 0, manager: 0, counselor: 1 },
+                { name: "المعهد الوطني المتخصص في التكوين المهني بني عباس بولاية بني عباس (07)", psep: 1, admin: 0, manager: 0, counselor: 1 },
+                { name: "المعهد الوطني المتخصص في التكوين المهني وهران شرق بولاية وهران (08)", psep: 3, admin: 0, manager: 0, counselor: 0 }
             ];
 
             const insfpTableBody = document.getElementById('insfpRankTable');
@@ -631,19 +632,19 @@
 
             //// ------------ جدول المترشحين حسب المراكز (CFPA) والرتب ----------
             const cfpaData = [
-                { name: "مركز التكوين المهني و التمهين العلمة ذكور ولاية سطيف", psep: 1, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 1 },
+                { name: "مركز التكوين المهني و التمهين عين الحمام", psep: 2, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 1 },
+                { name: "مركز التكوين المهني و التمهين الحساينية", psep: 0, tech: 1, counselor: 0, guidance: 0, admin: 0, manager: 2 },
                 { name: "مركز التكوين المهني و التمهين الدريعة", psep: 0, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 1 },
+                { name: "مركز التكوين المهني و التمهين الرحوية", psep: 1, tech: 0, counselor: 1, guidance: 0, admin: 1, manager: 0 },
+                { name: "مركز التكوين المهني و التمهين العلمة ذكور", psep: 1, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 1 },
+                { name: "مركز التكوين المهني و التمهين زموري (سي مصطفى)", psep: 1, tech: 1, counselor: 1, guidance: 0, admin: 0, manager: 0 },
                 { name: "مركز التكوين المهني و التمهين سيدي عيسى", psep: 2, tech: 1, counselor: 0, guidance: 0, admin: 0, manager: 0 },
-                { name: "مركز التكوين المهني و التمهين سيدي مروان", psep: 3, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 0 },
-                { name: "مركزالتكوين المهني والتمهين مولاي العربي ولاية سعيدة", psep: 0, tech: 3, counselor: 0, guidance: 0, admin: 1, manager: 0 },
-                { name: "مركز التكوين المهني و التمهين تاجرونة", psep: 2, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 1 },
-                { name: "مركز التكوين المهني و التمهين الحساينية", psep: 0, tech: 2, counselor: 0, guidance: 0, admin: 0, manager: 1 },
-                { name: "مركز التكوين المهني و التمهين عين الحمام ولاية تيزي وزو", psep: 2, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 1 },
-                { name: "مركز التكوين المهني و التمهين الرحوية ولاية تيارت", psep: 1, tech: 0, counselor: 1, guidance: 0, admin: 1, manager: 0 },
-                { name: "مركز التكوين المهني و التمهين زموري (سي مصطفى) ولاية بومرداس", psep: 1, tech: 1, counselor: 1, guidance: 0, admin: 0, manager: 0 },
-                { name: "مركز التكوين المهني و التمهين عين الصفراء 02 ولاية النعامة", psep: 2, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 0 },
-                { name: "مركز التكوين المهني و التمهين قصر الشلالة ولاية تيارت", psep: 4, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 0 },
-                { name: "مركز التكوين المهني و التمهين متعدد التخصصات", psep: 2, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 0 }
+                { name: "مركز التكوين المهني و التمهين سيدي مروان", psep: 3, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 1 },
+                { name: "مركز التكوين المهني و التمهين عين الصفراء 02", psep: 2, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 0 },
+                { name: "مركز التكوين المهني و التمهين قصر الشلالة", psep: 4, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 0 },
+                { name: "مركز التكوين المهني و التمهين متعدد التخصصات", psep: 2, tech: 0, counselor: 1, guidance: 0, admin: 0, manager: 0 },
+                { name: "مركزالتكوين المهني والتمهين مولاي العربي", psep: 0, tech: 3, counselor: 0, guidance: 0, admin: 1, manager: 0 },
+                { name: "مركز التكوين المهني و التمهين تاجرونة", psep: 2, tech: 0, counselor: 0, guidance: 0, admin: 0, manager: 1 }
             ];
 
             const cfpaTableBody = document.getElementById('cfpaRankTable');
@@ -698,26 +699,27 @@
 
             // --- جدول المعاهد والمراكز والمترشحين ---
             const institutesData = [
-                { name: "مركز التكوين المهني و التمهين العلمة ذكور ولاية سطيف", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين الدريعة", count: 2, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين سيدي عيسى", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين سيدي مروان", count: 3, type: "CFPA" },
-                { name: "مركزالتكوين المهني والتمهين مولاي العربي ولاية سعيدة", count: 4, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين تاجرونة", count: 3, type: "CFPA" },
-                { name: "المعهد الوطني المتخصص في التكوين المهني بوفاريك بولاية البليدة", count: 3, type: "INSFP" },
-                { name: "المعهد الوطني المتخصص في التكوين المهني شابوني إدريس جيجل بولاية جيجل", count: 3, type: "INSFP" },
-                { name: "المعهد الوطني المتخصص في التكوين المهني المعذر بولاية باتنة", count: 3, type: "INSFP" },
+                { name: "مركز التكوين المهني و التمهين عين الحمام", count: 3, type: "CFPA" },
                 { name: "مركز التكوين المهني و التمهين الحساينية", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين عين الحمام ولاية تيزي وزو", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين الرحوية ولاية تيارت", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين زموري (سي مصطفى) ولاية بومرداس", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين عين الصفراء 02 ولاية النعامة", count: 3, type: "CFPA" },
-                { name: "مركز التكوين المهني و التمهين قصر الشلالة ولاية تيارت", count: 4, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين الدريعة", count: 2, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين الرحوية", count: 3, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين العلمة ذكور", count: 3, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين زموري (سي مصطفى)", count: 3, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين سيدي عيسى", count: 3, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين سيدي مروان", count: 4, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين عين الصفراء 02", count: 3, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين قصر الشلالة", count: 4, type: "CFPA" },
                 { name: "مركز التكوين المهني و التمهين متعدد التخصصات", count: 3, type: "CFPA" },
+                { name: "مركزالتكوين المهني والتمهين مولاي العربي", count: 4, type: "CFPA" },
+                { name: "مركز التكوين المهني و التمهين تاجرونة", count: 3, type: "CFPA" },
                 { name: "المعهد الوطني المتخصص في التكوين المهني الكرمة بومرداس", count: 3, type: "INSFP" },
-                { name: "المعهد الوطني المتخصص في التكوين المهني مرافال بولاية وهران", count: 3, type: "INSFP" },
-                { name: "معهد التعليم لمهني أرزيو بولاية وهران", count: 2, type: "INSFP" },
-                { name: "المعهد الوطني المتخصص في التكوين المهني بني عباس بولاية بني عباس", count: 2, type: "INSFP" }
+                { name: "المعهد الوطني المتخصص في التكوين المهني بوفاريك بولاية البليدة (02)", count: 3, type: "INSFP" },
+                { name: "المعهد الوطني المتخصص في التكوين المهني شابوني إدريس جيجل بولاية جيجل(03)", count: 3, type: "INSFP" },
+                { name: "المعهد الوطني المتخصص في التكوين المهني المعذر بولاية باتنة (04)", count: 3, type: "INSFP" },
+                { name: "المعهد الوطني المتخصص في التكوين المهني مرافال بولاية وهران (05)", count: 3, type: "INSFP" },
+                { name: "معهد التعليم لمهني أرزيو بولاية وهران(06)", count: 2, type: "INSFP" },
+                { name: "المعهد الوطني المتخصص في التكوين المهني بني عباس بولاية بني عباس (07)", count: 2, type: "INSFP" },
+                { name: "المعهد الوطني المتخصص في التكوين المهني وهران شرق بولاية وهران (08)", count: 3, type: "INSFP" }
             ];
 
             function renderInstitutesTable(filterType, btnElem) {
